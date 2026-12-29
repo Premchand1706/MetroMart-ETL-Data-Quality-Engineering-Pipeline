@@ -1,144 +1,274 @@
 # MetroMart – ETL & Data Quality Engineering Pipeline
 
-This project is a local, production-style PySpark ETL and data-quality pipeline for the MetroMart synthetic retail dataset. It does not deploy AWS services. Local folders simulate a data lake and the README maps them to AWS equivalents.
+## Project Overview
 
-## Architecture
+MetroMart is a retail data engineering project designed to process raw retail datasets and transform them into clean, structured, and analytics-ready data.
 
-The pipeline loads six raw datasets, validates and cleans them, quarantines rejected records, deduplicates deterministic business keys, applies referential checks, transforms order analytics, and writes curated Parquet outputs. An ingestion ledger prevents repeated file delivery, while a streaming checkpoint supports replay-safe event processing.
+The project implements a local ETL pipeline using Python and PySpark. It focuses on data ingestion, data cleaning, validation, standardisation, deduplication, transformation, and data quality monitoring.
+
+The pipeline also separates valid and rejected records and stores curated datasets in compressed Parquet format.
+
+## Project Objectives
+
+- Ingest raw retail data from multiple sources.
+- Perform schema and data validation.
+- Clean and standardise inconsistent records.
+- Identify and remove duplicate records.
+- Handle missing and invalid values.
+- Separate valid and rejected records.
+- Transform raw data into structured datasets.
+- Generate data quality metrics and reports.
+- Store processed data in Parquet format.
+- Simulate incremental and streaming data processing locally.
+
+## My Role
+
+**ETL & Data Quality Engineer**
+
+Responsibilities:
+
+- Designed and implemented ETL processing workflows.
+- Developed data cleaning and standardisation logic.
+- Implemented schema validation and deduplication.
+- Created valid and rejected record separation.
+- Applied data transformation and validation rules.
+- Worked on data quality metrics and automated testing.
+- Prepared curated datasets for downstream analytics.
+
+## Technology Stack
+
+| Technology         | Purpose                        |
+| ------------------ | ------------------------------ |
+| Python             | ETL development and automation |
+| PySpark            | Distributed data processing    |
+| SQL                | Data querying and validation   |
+| Pandas             | Data inspection and processing |
+| Parquet            | Curated data storage           |
+| JSON / CSV         | Input data formats             |
+| Pytest             | Automated testing              |
+| Visual Studio Code | Development environment        |
+| Git & GitHub       | Version control                |
+
+## Dataset Description
+
+The project uses synthetic retail datasets representing different business operations.
+
+| Dataset          | Description                       |
+| ---------------- | --------------------------------- |
+| Orders           | Customer order information        |
+| Payments         | Payment transaction details       |
+| Inventory Events | Inventory movement records        |
+| Delivery Events  | Shipment and delivery information |
+| Customer Master  | Customer reference information    |
+| Stream Events    | Simulated real-time retail events |
+
+The datasets include intentionally introduced duplicates, missing values, invalid records, and inconsistent data to test the pipeline's data quality capabilities.
+
+## ETL Pipeline Architecture
 
 ```text
-raw -> schema validation -> cleaning -> quarantine
-                         -> deduplication -> referential checks
-                         -> transformation -> curated Parquet
-                         -> metrics and logs
+              RAW DATA SOURCES
+                     |
+          CSV / JSON Retail Data
+                     |
+                     v
+              DATA INGESTION
+                     |
+                     v
+             SCHEMA VALIDATION
+                     |
+                     v
+          DATA CLEANING & STANDARDISATION
+                     |
+                     v
+             DEDUPLICATION
+                     |
+                     v
+            DATA TRANSFORMATION
+                     |
+                     v
+              DATA VALIDATION
+                     |
+              +------+------+
+              |             |
+              v             v
+         VALID DATA    REJECTED DATA
+              |
+              v
+        CURATED PARQUET
+              |
+              v
+       DATA QUALITY METRICS
+              |
+              v
+        ANALYTICS-READY DATA
 ```
 
-## Technologies
+## Key Features
 
-- Python 3.11
-- PySpark 3.5.1
-- Apache Spark local mode
-- PyArrow
-- Pandas
-- Pytest
-- ReportLab
-- Java 8 or Java 17
+### 1. Data Ingestion
 
-## Folder Structure
+- Reads raw retail datasets in CSV and JSON formats.
+- Supports multiple business data sources.
+- Handles structured and semi-structured input data.
+
+### 2. Data Cleaning
+
+- Handles missing and invalid values.
+- Standardises data formats.
+- Validates identifiers, timestamps, and numerical fields.
+- Applies predefined business validation rules.
+
+### 3. Deduplication
+
+- Identifies duplicate records.
+- Removes repeated records based on defined keys.
+- Helps maintain data consistency.
+
+### 4. Data Transformation
+
+- Applies business transformation rules.
+- Standardises data types and formats.
+- Prepares structured datasets for further analysis.
+
+### 5. Data Quality Management
+
+- Separates valid and rejected records.
+- Tracks validation failures.
+- Generates data quality metrics.
+- Supports automated validation tests.
+
+### 6. Curated Data Storage
+
+- Stores processed datasets in Parquet format.
+- Uses compression to reduce storage requirements.
+- Organises outputs for downstream analytics.
+
+### 7. Incremental and Streaming Simulation
+
+- Simulates incremental data processing.
+- Processes sample streaming events locally.
+- Handles duplicate and invalid event scenarios.
+
+## Project Structure
 
 ```text
-MetroMart_ETL_Data_Quality/
-  data/raw/               Original source files
-  data/quarantine/        Rejected records
-  data/curated/           Curated Parquet datasets
-  data/checkpoints/       Ingestion ledger and stream checkpoint
-  src/                    Modular pipeline code
-  tests/                  Pytest suite
-  output/logs/            Rotating application log
-  output/metrics/         JSON and CSV metrics
-  output/reports/         Generated PDF report
-  output/execution_evidence/
-  docs/                   Architecture and rules
+metromart-etl-data-quality/
+│
+├── data/
+│   ├── raw/
+│   ├── processed/
+│   ├── curated/
+│   └── rejected/
+│
+├── src/
+│   ├── ingestion/
+│   ├── transformations/
+│   ├── validation/
+│   ├── quality/
+│   └── streaming/
+│
+├── tests/
+│
+├── logs/
+│
+├── reports/
+│
+├── docs/
+│
+├── run_pipeline.py
+├── requirements.txt
+├── README.md
+└── .gitignore
 ```
 
-## Installation
+*The folder structure above describes the intended organisation; adjust it to match the actual repository.*
 
-1. Install Python 3.11 and Java 8 or Java 17.
-2. From the project root:
+## Installation and Setup
+
+### Prerequisites
+
+- Python 3.10 or later
+- Java (compatible with your PySpark version)
+- Visual Studio Code
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/metromart-etl-data-quality.git
+cd metromart-etl-data-quality
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
 
 ```powershell
-py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
 ```
 
-3. Set `JAVA_HOME` if Java is not discovered automatically:
+### 3. Install Dependencies
 
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Eclipse Adoptium\jdk-8.0.514.1-hotspot"
+```bash
+pip install -r requirements.txt
 ```
 
-## Run the Pipeline
+### 4. Run the ETL Pipeline
 
-```powershell
+```bash
 python run_pipeline.py
 ```
 
-Use `--force` to reprocess files that are already completed in the ingestion ledger:
+### 5. Run Automated Tests
 
-```powershell
-python run_pipeline.py --force
+```bash
+pytest -v
 ```
 
-The pipeline prints the execution summary and writes:
+## Expected Outputs
 
-- `data/curated/curated_*`
-- `data/quarantine/*`
-- `data/checkpoints/ingestion_ledger.csv`
-- `data/checkpoints/stream_checkpoint.json`
-- `output/metrics/latest.json`
-- `output/metrics/latest.csv`
-- `output/logs/metromart.log`
+Depending on the implemented pipeline modules, outputs include:
 
-## Tests and PDF Report
+- Cleaned and transformed datasets.
+- Valid records.
+- Rejected records with validation reasons.
+- Curated Parquet files.
+- Data quality metrics.
+- Pipeline execution logs.
+- Automated test results.
 
-```powershell
-python run_tests_and_report.py
-```
+## Data Quality Checks
 
-This command executes pytest, records actual output in `output/execution_evidence/pytest_results.json`, and generates `output/reports/MetroMart_ETL_Data_Quality_Report.pdf`.
+The pipeline is designed to check:
 
-The PDF report is generated only when metrics and test evidence are present. It does not fabricate execution results.
+- Missing required fields.
+- Invalid identifiers.
+- Incorrect data types.
+- Invalid timestamps.
+- Negative or invalid numerical values.
+- Duplicate records.
+- Invalid business statuses.
+- Data consistency across related datasets.
 
-## Data Quality Rules
+## Project Scope and Limitations
 
-The pipeline records:
+This project is developed as a local data engineering implementation using Python and PySpark.
 
-- Total input records
-- Accepted records
-- Rejected records
-- Duplicate records
-- Missing-field records
-- Invalid timestamp records
-- Invalid monetary records
-- Invalid status records
-- Referential-integrity failures
-- Data quality percentage
+It simulates selected data lake and data processing workflows without requiring an active AWS account. Actual AWS services such as Amazon S3, AWS Glue, Amazon Kinesis, and Amazon Redshift are not claimed as deployed or configured.
 
-The data quality percentage is `accepted / total input * 100`.
+## Learning Outcomes
 
-For reconciliation, `accepted + rejected + duplicate = total input`.
+- Practical understanding of ETL pipeline development.
+- Experience processing retail datasets using PySpark.
+- Understanding of data validation and data quality management.
+- Working with CSV, JSON, and Parquet formats.
+- Implementing data cleaning and deduplication.
+- Understanding incremental and streaming data processing concepts.
+- Writing automated tests for data engineering workflows.
 
-## Failure-Injection Scenarios
-
-The test suite covers:
-
-1. Duplicate file delivery
-2. Late event detection
-3. Schema drift
-4. Partial failure and safe restart
-5. Bad records and multiple rejection reasons
-6. Analytics-role permission simulation
-
-The actual PASS/FAIL evidence is written to `output/execution_evidence/failure_scenario_results.json`.
-
-## AWS Equivalent Architecture
-
-The local implementation maps to:
-
-- Local raw folder -> Amazon S3 raw bucket
-- Local checkpoint ledger -> DynamoDB or S3 checkpoint metadata
-- Local stream JSON -> Amazon Kinesis Data Streams
-- Local Spark -> EMR, Glue, or an on-premises Spark cluster
-- Local curated folder -> Amazon S3 curated bucket
-- Local logs and metrics -> CloudWatch and S3 reporting
-
-No AWS account or AWS service was deployed by this project.
-
-## Limitations
-
-- Spark runs in local mode.
-- The ingestion ledger is a local CSV and is not concurrent-safe.
-- Permission simulation is a policy assertion, not an IAM deployment.
-- The PDF report depends on actual pipeline and test evidence.
-
+##
