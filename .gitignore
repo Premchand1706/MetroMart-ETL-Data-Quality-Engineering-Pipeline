@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+*.pyc
+output/logs/*
+output/execution_evidence/*
+data/checkpoints/*
+data/curated/*
+data/quarantine/*
+
